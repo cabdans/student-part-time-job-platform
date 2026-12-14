@@ -1,0 +1,1 @@
+<a class="brand" href="{{ auth()->check() ? auth()->user()->beranda() : route('beranda') }}" aria-label="Student Part-Time Job Platform — beranda"><span class="brand__mark" aria-hidden="true"></span><span class="brand__text">Student Part-Time<b>Job Platform</b></span></a>

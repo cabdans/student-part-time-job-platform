@@ -1,0 +1,2 @@
+@props(['milik' => 'Anda'])
+<div class="legend"><span><i style="background:var(--color-success-100);border-color:var(--color-success-700)"></i>Jadwal kerja, cocok dengan availability {{ $milik }}</span><span><i style="background:var(--color-warning-100);border-color:var(--color-warning-500)"></i>Jadwal kerja, di luar availability</span><span><i style="background:var(--color-primary-100)"></i>Availability {{ $milik }}</span></div>

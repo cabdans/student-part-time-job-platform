@@ -1,0 +1,987 @@
+{
+  "info": {
+    "name": "SPTJP API - Student Part-Time Job Platform",
+    "description": "Uji REST API. Urutan: jalankan request Login sesuai peran dulu → token tersimpan otomatis di variabel {{token}}.\nAkun demo (password123): admin@sptjp.test, lulu.chandra@bimbelcerdasprima.test (employer), reza.pratama@widyatama.ac.id (mahasiswa).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// batas_lamaran otomatis = 14 hari dari hari ini (aturan: besok s.d. 60 hari)",
+          "const d = new Date(Date.now() + 14*24*60*60*1000);",
+          "pm.collectionVariables.set('batas_lamaran', d.toISOString().slice(0,10));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "pt_id",
+      "value": "1"
+    },
+    {
+      "key": "lowongan_id",
+      "value": "1"
+    },
+    {
+      "key": "lamaran_id",
+      "value": "1"
+    },
+    {
+      "key": "batas_lamaran",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Auth",
+      "item": [
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@sptjp.test\",\n  \"password\": \"password123\",\n  \"nama_perangkat\": \"postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}",
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lulu.chandra@bimbelcerdasprima.test\",\n  \"password\": \"password123\",\n  \"nama_perangkat\": \"postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}",
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Mahasiswa",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"reza.pratama@widyatama.ac.id\",\n  \"password\": \"password123\",\n  \"nama_perangkat\": \"postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('token', pm.response.json().token);",
+                  "}",
+                  "pm.test('Login 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profil saya (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Logout (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/logout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Perguruan Tinggi (master) - login Admin dulu",
+      "item": [
+        {
+          "name": "List (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perguruan-tinggi?jenis=&q=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perguruan-tinggi"
+              ],
+              "query": [
+                {
+                  "key": "jenis",
+                  "value": ""
+                },
+                {
+                  "key": "q",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Tambah (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perguruan-tinggi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perguruan-tinggi"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Universitas Contoh Bandung\",\n  \"singkatan\": \"UCB\",\n  \"jenis\": \"swasta\",\n  \"domain_email\": \"contoh-bandung.ac.id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('pt_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perguruan-tinggi/{{pt_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perguruan-tinggi",
+                "{{pt_id}}"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Ganti penuh (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perguruan-tinggi/{{pt_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perguruan-tinggi",
+                "{{pt_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"Universitas Contoh Bandung Raya\",\n  \"singkatan\": \"UCBR\",\n  \"jenis\": \"swasta\",\n  \"domain_email\": \"contoh-bandung.ac.id, student.contoh-bandung.ac.id\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ubah sebagian (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perguruan-tinggi/{{pt_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perguruan-tinggi",
+                "{{pt_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"singkatan\": \"UCB-R\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perguruan-tinggi/{{pt_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perguruan-tinggi",
+                "{{pt_id}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Lowongan Employer - login Employer dulu",
+      "item": [
+        {
+          "name": "List lowongan saya (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employer/lowongan?status=",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employer",
+                "lowongan"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": ""
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Buat lowongan (POST)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employer/lowongan",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employer",
+                "lowongan"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aksi\": \"publikasi\",\n  \"posisi\": \"Tutor Matematika SMP\",\n  \"job_desk\": \"Mengajar matematika kelas 7-9 secara tatap muka, menyiapkan latihan soal, dan membuat laporan perkembangan siswa tiap minggu.\",\n  \"jenis_kerja\": \"part_time\",\n  \"sistem_kerja\": \"onsite\",\n  \"kota\": \"Bandung\",\n  \"alamat_kerja\": \"Jl. Tubagus Ismail, Coblong\",\n  \"jadwal_fleksibel\": false,\n  \"jadwal\": [\n    \"senin-sore\",\n    \"rabu-sore\",\n    \"jumat-sore\"\n  ],\n  \"durasi_nilai\": 3,\n  \"durasi_satuan\": \"bulan\",\n  \"beban_kerja_jam_minggu\": 10,\n  \"gaji_min\": 35000,\n  \"gaji_maks\": 50000,\n  \"satuan_gaji\": \"jam\",\n  \"kriteria\": \"Mahasiswa aktif, nyaman mengajar remaja, menguasai matematika SMP.\",\n  \"jenjang_diterima\": [\n    \"D3\",\n    \"D4\",\n    \"S1\"\n  ],\n  \"batas_lamaran\": \"{{batas_lamaran}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  pm.collectionVariables.set('lowongan_id', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Detail (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employer/lowongan/{{lowongan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employer",
+                "lowongan",
+                "{{lowongan_id}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Ganti penuh (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employer/lowongan/{{lowongan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employer",
+                "lowongan",
+                "{{lowongan_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aksi\": \"draft\",\n  \"posisi\": \"Tutor Matematika SMP (Revisi)\",\n  \"job_desk\": \"Mengajar matematika kelas 7-9 secara tatap muka, menyiapkan latihan soal, dan membuat laporan perkembangan siswa tiap minggu.\",\n  \"jenis_kerja\": \"part_time\",\n  \"sistem_kerja\": \"onsite\",\n  \"kota\": \"Bandung\",\n  \"alamat_kerja\": \"Jl. Tubagus Ismail, Coblong\",\n  \"jadwal_fleksibel\": false,\n  \"jadwal\": [\n    \"senin-sore\",\n    \"rabu-sore\",\n    \"jumat-sore\"\n  ],\n  \"durasi_nilai\": 3,\n  \"durasi_satuan\": \"bulan\",\n  \"beban_kerja_jam_minggu\": 10,\n  \"gaji_min\": 40000,\n  \"gaji_maks\": 50000,\n  \"satuan_gaji\": \"jam\",\n  \"kriteria\": \"Mahasiswa aktif, nyaman mengajar remaja, menguasai matematika SMP.\",\n  \"jenjang_diterima\": [\n    \"D3\",\n    \"D4\",\n    \"S1\"\n  ],\n  \"batas_lamaran\": \"{{batas_lamaran}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tutup lowongan (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employer/lowongan/{{lowongan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employer",
+                "lowongan",
+                "{{lowongan_id}}"
+              ]
+            },
+            "description": "Hanya lowongan berstatus publik (sudah disetujui admin) yang bisa ditutup; selain itu 409.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ditutup\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus draft (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employer/lowongan/{{lowongan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employer",
+                "lowongan",
+                "{{lowongan_id}}"
+              ]
+            },
+            "description": "Hanya draft yang bisa dihapus; selain itu 409."
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pelamar - login Employer dulu",
+      "item": [
+        {
+          "name": "Pelamar per lowongan (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employer/lowongan/{{lowongan_id}}/pelamar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employer",
+                "lowongan",
+                "{{lowongan_id}}",
+                "pelamar"
+              ]
+            },
+            "description": "Isi lowongan_id dengan id lowongan publik yang punya pelamar (cek dari List lowongan saya, jumlah_pelamar > 0)."
+          }
+        },
+        {
+          "name": "Detail lamaran (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employer/lamaran/{{lamaran_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employer",
+                "lamaran",
+                "{{lamaran_id}}"
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Terima / tolak (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employer/lamaran/{{lamaran_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "employer",
+                "lamaran",
+                "{{lamaran_id}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"ditolak\",\n  \"catatan_employer\": \"Jadwal belum cocok dengan kebutuhan kami.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Lowongan Mahasiswa - login Mahasiswa dulu",
+      "item": [
+        {
+          "name": "Cari lowongan (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/lowongan?q=&kota=&jenis=&sistem=&page=1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lowongan"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": ""
+                },
+                {
+                  "key": "kota",
+                  "value": ""
+                },
+                {
+                  "key": "jenis",
+                  "value": ""
+                },
+                {
+                  "key": "sistem",
+                  "value": ""
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                }
+              ]
+            },
+            "description": ""
+          }
+        },
+        {
+          "name": "Detail lowongan (GET)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/lowongan/{{lowongan_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "lowongan",
+                "{{lowongan_id}}"
+              ]
+            },
+            "description": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Contoh error",
+      "item": [
+        {
+          "name": "Tanpa token → 401",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/me",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "me"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Validasi gagal → 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perguruan-tinggi",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perguruan-tinggi"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama\": \"AB\",\n  \"jenis\": \"lainnya\",\n  \"domain_email\": \"gmail.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Data tidak ada → 404",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/perguruan-tinggi/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perguruan-tinggi",
+                "999999"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
